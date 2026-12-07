@@ -176,18 +176,52 @@ Add the following to your `ios/App/App/Info.plist`:
 Add the following to your `android/app/src/main/AndroidManifest.xml`:
 
 ```xml
-<!-- Photo Library Permissions -->
+<!-- Photo access -->
 <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
-<!-- Location Permission -->
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<!-- Recommended (Android 14+): "selected photos only" without being asked again -->
+<uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
 ```
 
 **Permission Details:**
 - `READ_MEDIA_IMAGES`: For Android 13+ (API 33+), granular image access
 - `READ_EXTERNAL_STORAGE`: For Android 12 and below (API ≤32), legacy storage access
-- `ACCESS_FINE_LOCATION`: Required for location-based filtering
+- `READ_MEDIA_VISUAL_USER_SELECTED` (optional): On Android 14+ users can answer the photo
+  prompt with "Allow limited access". With this entry the plugin works with the selected photos
+  and does not ask again. Without it, Android grants access for the current app session only and
+  shows its prompt again in the next one.
+- `ACCESS_MEDIA_LOCATION`: Already declared by the plugin, nothing to add. It lets the location
+  filter read the GPS position stored in a photo (Android 10+ hides it otherwise). It is granted
+  together with photo access and has no dialog of its own. If you don't use location filters you
+  can drop it with `<uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" tools:node="remove" />`
+  (needs `xmlns:tools="http://schemas.android.com/tools"` on the `<manifest>` element);
+  location filters then fall back to the time filter.
+
+The plugin never reads the device's location. Since 1.2.1 it no longer declares or requests
+`ACCESS_FINE_LOCATION`; if your app relied on the plugin's manifest for that permission, declare
+it in your own manifest.
+
+> **Google Play:** `READ_MEDIA_IMAGES` falls under Google Play's Photo and Video Permissions
+> policy. Apps that declare it have to describe their use of it in the Play Console.
+
+**When does the plugin ask?**
+
+- Only when there is no photo access yet. If access was already granted - in an earlier call, by
+  your app requesting the permission itself, or as "selected photos only" - `pick()` opens the
+  gallery right away, without a prompt.
+- Photo access and photo locations are requested in a single system prompt.
+- If photo locations can't be read, location filters fall back to the time filter. The user is
+  told once per app session, not on every call.
+
+**Permission errors** (`error.code` of the rejected `pick()` / `initialize()` promise):
+
+| Code | Meaning |
+|------|---------|
+| `photo_permission_denied` | The user declined the prompt; it can be shown again on the next call |
+| `photo_permission_denied_permanently` | Android no longer shows the prompt; access has to be enabled in the system settings |
+| `photo_permission_not_declared` | The photo permission is missing from your `AndroidManifest.xml` (see above) |
+| `permission_request_in_progress` | A prompt from an earlier call is still open |
 
 ### 4. Initialize (once at app startup)
 

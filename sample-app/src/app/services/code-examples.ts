@@ -99,10 +99,13 @@ pickImages();`;
 <key>NSLocationWhenInUseUsageDescription</key>
 <string>We need your location to filter photos by GPS data</string>
 
-// Android - Permissions declared automatically by plugin:
-// - API 33+: READ_MEDIA_IMAGES (automatic)
-// - API <33: READ_EXTERNAL_STORAGE with maxSdkVersion="32" (automatic)
-// - Location: ACCESS_FINE_LOCATION (automatic if using location filter)
+// Android - Add to AndroidManifest.xml
+<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+// Android 14+ (recommended): "selected photos only" without being asked again
+<uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+// Declared by the plugin itself: ACCESS_MEDIA_LOCATION (GPS position stored in photos,
+// used by location filters; granted together with photo access)
 
 // Request permissions in code
 import { ExifGallery } from '@kesbyte/capacitor-exif-gallery';

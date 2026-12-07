@@ -34,7 +34,9 @@
     <!-- Photo Library / Storage Permissions -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- Android 14+: "selected photos only" without being asked again on every call -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
 
-    <!-- Location Permissions -->
+    <!-- Device location: used by this sample app itself (@capacitor/geolocation), not by the gallery plugin -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 </manifest>
